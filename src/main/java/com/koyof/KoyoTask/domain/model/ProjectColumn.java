@@ -1,6 +1,5 @@
 package com.koyof.KoyoTask.domain.model;
 
-import com.koyof.KoyoTask.domain.exception.DomainException;
 import lombok.Builder;
 import lombok.Getter;
 import java.util.List;
@@ -17,8 +16,8 @@ public class ProjectColumn {
 
     @Builder
     private ProjectColumn(Long id, Long projectId, String name, String color, int positionY) {
-        if (id != null && id <= 0) throw new DomainException("El ID de la columna debe ser positivo");
-        if (projectId == null || projectId <= 0) throw new DomainException("El proyecto debe ser un ID positivo");
+        if (id != null && id <= 0) throw new IllegalArgumentException("El ID de la columna debe ser positivo");
+        if (projectId == null || projectId <= 0) throw new IllegalArgumentException("El proyecto debe ser un ID positivo");
         this.id = id;
         this.projectId = projectId;
         edit(name, color);
@@ -34,19 +33,19 @@ public class ProjectColumn {
     }
 
     public void edit(String name, String color) {
-        if (name == null || name.isBlank()) throw new DomainException("El nombre de la columna es obligatorio");
+        if (name == null || name.isBlank()) throw new IllegalArgumentException("El nombre de la columna es obligatorio");
         String cleanName = name.trim();
         if (cleanName.length() > MAX_NAME) {
-            throw new DomainException("El nombre de la columna no puede superar " + MAX_NAME + " caracteres");
+            throw new IllegalArgumentException("El nombre de la columna no puede superar " + MAX_NAME + " caracteres");
         }
         String cleanColor = color == null || color.isBlank() ? DEFAULT_COLOR : color.trim();
-        if (!cleanColor.matches("#[0-9a-fA-F]{6}")) throw new DomainException("El color debe tener el formato #RRGGBB");
+        if (!cleanColor.matches("#[0-9a-fA-F]{6}")) throw new IllegalArgumentException("El color debe tener el formato #RRGGBB");
         this.name = cleanName;
         this.color = cleanColor;
     }
 
     public void moveTo(int positionY) {
-        if (positionY < 0) throw new DomainException("La posición no puede ser negativa");
+        if (positionY < 0) throw new IllegalArgumentException("La posición no puede ser negativa");
         this.positionY = positionY;
     }
 }

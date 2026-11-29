@@ -1,14 +1,16 @@
 package com.koyof.KoyoTask.domain.model;
 
 import com.koyof.KoyoTask.domain.exception.DomainConflictException;
-import com.koyof.KoyoTask.domain.exception.DomainException;
+import com.koyof.KoyoTask.domain.exception.TaskValidationException;
 import com.koyof.KoyoTask.utils.CodeGenerator;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @Getter
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
@@ -34,12 +36,12 @@ public class Task {
     private Task(Long id, Long projectId, Long columnId, Long userId, String code,
                  String title, String description, Double positionY, TaskStatus status,
                  TaskPriority priority, LocalDateTime createdAt, LocalDateTime completedAt) {
-        if (id != null && id <= 0) throw new DomainException("El ID de la tarea debe ser positivo");
-        if (projectId == null || projectId <= 0) throw new DomainException("El proyecto debe ser un ID positivo");
-        if (columnId == null || columnId <= 0) throw new DomainException("La columna debe ser un ID positivo");
-        if (userId == null || userId <= 0) throw new DomainException("El usuario debe ser un ID positivo");
+        if (id != null && id <= 0) throw new IllegalArgumentException("El ID de la tarea debe ser positivo");
+        if (projectId == null || projectId <= 0) throw new IllegalArgumentException("El proyecto debe ser un ID positivo");
+        if (columnId == null || columnId <= 0) throw new IllegalArgumentException("La columna debe ser un ID positivo");
+        if (userId == null || userId <= 0) throw new IllegalArgumentException("El usuario debe ser un ID positivo");
         if (positionY != null && (!Double.isFinite(positionY) || positionY <= 0)) {
-            throw new DomainException("La posición de la tarea debe ser positiva y finita");
+            throw new IllegalArgumentException("La posición de la tarea debe ser positiva y finita");
         }
         this.id = id;
         this.projectId = projectId;
@@ -64,14 +66,19 @@ public class Task {
     }
 
     public void edit(String title, String description) {
-        if (title == null || title.isBlank()) throw new DomainException("El título de la tarea es obligatorio");
-        String cleanTitle = title.trim();
+        String cleanTitle = title == null ? null : title.trim();
         String cleanDescription = description == null || description.isBlank() ? null : description.trim();
-        if (cleanTitle.length() > MAX_TITLE) {
-            throw new DomainException("El título de la tarea no puede superar " + MAX_TITLE + " caracteres");
+        Map<String, String> errors = new LinkedHashMap<>();
+        if (cleanTitle == null || cleanTitle.isBlank()) {
+            errors.put("title", "El título de la tarea es obligatorio");
+        } else if (cleanTitle.length() > MAX_TITLE) {
+            errors.put("title", "El título de la tarea no puede superar " + MAX_TITLE + " caracteres");
         }
         if (cleanDescription != null && cleanDescription.length() > MAX_DESCRIPTION) {
-            throw new DomainException("La descripción no puede superar " + MAX_DESCRIPTION + " caracteres");
+            errors.put("description", "La descripción no puede superar " + MAX_DESCRIPTION + " caracteres");
+        }
+        if (!errors.isEmpty()) {
+            throw new TaskValidationException(errors);
         }
         this.title = cleanTitle;
         this.description = cleanDescription;
@@ -90,12 +97,12 @@ public class Task {
     }
 
     public void changePriority(TaskPriority priority) {
-        if (priority == null) throw new DomainException("La prioridad es obligatoria");
+        if (priority == null) throw new IllegalArgumentException("La prioridad es obligatoria");
         this.priority = priority;
     }
 
     public void moveTo(Long columnId, List<Double> sortedPositions, int positionOrder) {
-        if (columnId == null || columnId <= 0) throw new DomainException("La columna debe ser un ID positivo");
+        if (columnId == null || columnId <= 0) throw new IllegalArgumentException("La columna debe ser un ID positivo");
         double position = TaskPositioning.positionAt(sortedPositions, positionOrder);
         this.columnId = columnId;
         this.positionY = position;

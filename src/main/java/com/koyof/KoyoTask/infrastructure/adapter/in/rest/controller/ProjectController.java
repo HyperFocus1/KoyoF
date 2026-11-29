@@ -2,6 +2,7 @@ package com.koyof.KoyoTask.infrastructure.adapter.in.rest.controller;
 import com.koyof.KoyoTask.application.port.in.*;
 import com.koyof.KoyoTask.domain.model.Project;
 import com.koyof.KoyoTask.infrastructure.adapter.in.rest.dto.*;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -20,8 +21,8 @@ public class ProjectController {
     private final GetTaskUseCase getTask;
 
     @PostMapping
-    public ResponseEntity<ProjectResponse> create(@RequestBody CreateProjectRequest request) {
-        Project saved = createProject.create(request.toCommand());
+    public ResponseEntity<ProjectResponse> create(@Valid @RequestBody CreateProjectRequest request) {
+        Project saved = createProject.create(request.toDomain());
         var location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(saved.getId()).toUri();
         return ResponseEntity.created(location).body(ProjectResponse.from(saved));
     }
@@ -37,9 +38,9 @@ public class ProjectController {
     }
 
     @PutMapping("/{projectId}")
-    public ProjectResponse update(@PathVariable("projectId") Long projectId,
-            @RequestBody UpdateProjectRequest request) {
-        return ProjectResponse.from(updateProject.update(request.toCommand(projectId)));
+    public ProjectResponse update(@PathVariable("projectId") @Positive Long projectId,
+            @Valid @RequestBody UpdateProjectRequest request) {
+        return ProjectResponse.from(updateProject.update(projectId, request.title(), request.description()));
     }
 
     @DeleteMapping("/{projectId}")

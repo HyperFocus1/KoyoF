@@ -1,18 +1,15 @@
 package com.koyof.KoyoTask.application.service;
-import com.koyof.KoyoTask.application.command.*;
 import com.koyof.KoyoTask.application.port.in.*;
 import com.koyof.KoyoTask.application.port.out.*;
 import com.koyof.KoyoTask.domain.exception.*;
 import com.koyof.KoyoTask.domain.model.ProjectColumn;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 
 @Service
-@Validated
 @RequiredArgsConstructor
 @Transactional
 public class ProjectColumnService implements CreateProjectColumnUseCase, GetProjectColumnUseCase,
@@ -22,11 +19,12 @@ public class ProjectColumnService implements CreateProjectColumnUseCase, GetProj
     private final TaskRepositoryPort tasks;
 
     @Override
-    public ProjectColumn create(CreateProjectColumnCommand command) {
-        requireProject(command.projectId());
-        int position = columns.findByProjectId(command.projectId()).size();
-        ProjectColumn column = ProjectColumn.builder().projectId(command.projectId())
-                .name(command.name()).color(command.color()).positionY(position).build();
+    public ProjectColumn create(ProjectColumn column) {
+        if (column == null) throw new IllegalArgumentException("La columna es obligatoria");
+        if (column.getId() != null) throw new IllegalArgumentException("Una columna nueva no puede tener ID");
+        requireProject(column.getProjectId());
+        int position = columns.findByProjectId(column.getProjectId()).size();
+        column.moveTo(position);
         return columns.save(column);
     }
 
@@ -47,21 +45,21 @@ public class ProjectColumnService implements CreateProjectColumnUseCase, GetProj
     }
 
     @Override
-    public ProjectColumn update(UpdateProjectColumnCommand command) {
-        ProjectColumn column = getById(command.projectId(), command.columnId());
-        column.edit(command.name(), command.color());
+    public ProjectColumn update(Long projectId, Long columnId, String name, String color) {
+        ProjectColumn column = getById(projectId, columnId);
+        column.edit(name, color);
         return columns.save(column);
     }
 
     @Override
-    public ProjectColumn move(MoveProjectColumnCommand command) {
-        ProjectColumn column = getById(command.projectId(), command.columnId());
-        List<ProjectColumn> ordered = new ArrayList<>(columns.findByProjectId(command.projectId()));
-        ordered.removeIf(item -> item.getId().equals(command.columnId()));
-        if (command.positionOrder() < 0 || command.positionOrder() > ordered.size()) {
-            throw new DomainException("La posición de la columna está fuera del tablero");
+    public ProjectColumn move(Long projectId, Long columnId, int positionOrder) {
+        ProjectColumn column = getById(projectId, columnId);
+        List<ProjectColumn> ordered = new ArrayList<>(columns.findByProjectId(projectId));
+        ordered.removeIf(item -> item.getId().equals(columnId));
+        if (positionOrder < 0 || positionOrder > ordered.size()) {
+            throw new IllegalArgumentException("La posición de la columna está fuera del tablero");
         }
-        ordered.add(command.positionOrder(), column);
+        ordered.add(positionOrder, column);
         reorder(ordered);
         return column;
     }

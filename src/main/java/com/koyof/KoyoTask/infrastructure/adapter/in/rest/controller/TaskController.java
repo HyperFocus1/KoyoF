@@ -2,6 +2,7 @@ package com.koyof.KoyoTask.infrastructure.adapter.in.rest.controller;
 import com.koyof.KoyoTask.application.port.in.*;
 import com.koyof.KoyoTask.domain.model.Task;
 import com.koyof.KoyoTask.infrastructure.adapter.in.rest.dto.*;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -22,8 +23,8 @@ public class TaskController {
     private final DeleteTaskUseCase deleteTask;
 
     @PostMapping
-    public ResponseEntity<TaskResponse> create(@RequestBody CreateTaskRequest request) {
-        Task saved = createTask.create(request.toCommand());
+    public ResponseEntity<TaskResponse> create(@Valid @RequestBody CreateTaskRequest request) {
+        Task saved = createTask.create(request.toDomain());
         var location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(saved.getId()).toUri();
         return ResponseEntity.created(location).body(TaskResponse.from(saved));
     }
@@ -39,13 +40,13 @@ public class TaskController {
     }
 
     @PutMapping("/{taskId}")
-    public TaskResponse update(@PathVariable("taskId") Long taskId, @RequestBody UpdateTaskRequest request) {
-        return TaskResponse.from(updateTask.update(request.toCommand(taskId)));
+    public TaskResponse update(@PathVariable("taskId") @Positive Long taskId, @Valid @RequestBody UpdateTaskRequest request) {
+        return TaskResponse.from(updateTask.update(taskId, request.title(), request.description(), request.priority()));
     }
 
     @PatchMapping("/{taskId}/position")
-    public TaskResponse move(@PathVariable("taskId") Long taskId, @RequestBody MoveTaskRequest request) {
-        return TaskResponse.from(moveTask.move(request.toCommand(taskId)));
+    public TaskResponse move(@PathVariable("taskId") @Positive Long taskId, @Valid @RequestBody MoveTaskRequest request) {
+        return TaskResponse.from(moveTask.move(taskId, request.columnId(), request.positionOrder()));
     }
 
     @PostMapping("/{taskId}/complete")

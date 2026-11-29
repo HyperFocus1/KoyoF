@@ -1,16 +1,19 @@
 package com.koyof.KoyoTask.infrastructure.adapter.in.rest.dto;
 
-import com.koyof.KoyoTask.application.command.CreateTaskCommand;
+import com.koyof.KoyoTask.domain.model.Task;
 import com.koyof.KoyoTask.domain.model.TaskPriority;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
 public record CreateTaskRequest(
-        Long projectId,
-        Long columnId,
-        Long userId,
+        @NotNull @Positive Long projectId,
+        @NotNull @Positive Long columnId,
+        @NotNull @Positive Long userId,
         String title,
         String description,
         TaskPriority priority) {
-    public CreateTaskCommand toCommand() {
-        return new CreateTaskCommand(projectId, columnId, userId, title, description, priority);
+    public Task toDomain() {
+        return Task.builder().projectId(projectId).columnId(columnId).userId(userId)
+                .title(title).description(description).priority(priority).build();
     }
 }

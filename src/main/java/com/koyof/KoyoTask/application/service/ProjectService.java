@@ -1,5 +1,4 @@
 package com.koyof.KoyoTask.application.service;
-import com.koyof.KoyoTask.application.command.*;
 import com.koyof.KoyoTask.application.port.in.*;
 import com.koyof.KoyoTask.application.port.out.*;
 import com.koyof.KoyoTask.domain.exception.*;
@@ -7,12 +6,10 @@ import com.koyof.KoyoTask.domain.model.Project;
 import com.koyof.KoyoTask.domain.model.ProjectColumn;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Service
-@Validated
 @RequiredArgsConstructor
 @Transactional
 public class ProjectService implements CreateProjectUseCase, GetProjectUseCase, UpdateProjectUseCase, DeleteProjectUseCase {
@@ -22,9 +19,9 @@ public class ProjectService implements CreateProjectUseCase, GetProjectUseCase, 
     private final GetUserUseCase users;
 
     @Override
-    public Project create(CreateProjectCommand command) {
-        Project project = Project.builder().userId(command.userId())
-                .title(command.title()).description(command.description()).build();
+    public Project create(Project project) {
+        if (project == null) throw new IllegalArgumentException("El proyecto es obligatorio");
+        if (project.getId() != null) throw new IllegalArgumentException("Un proyecto nuevo no puede tener ID");
         users.getById(project.getUserId());
         Project saved = projects.save(project);
         ProjectColumn.defaultsFor(saved.getId()).forEach(columns::save);
@@ -45,9 +42,9 @@ public class ProjectService implements CreateProjectUseCase, GetProjectUseCase, 
     }
 
     @Override
-    public Project update(UpdateProjectCommand command) {
-        Project project = getById(command.projectId());
-        project.edit(command.title(), command.description());
+    public Project update(Long projectId, String title, String description) {
+        Project project = getById(projectId);
+        project.edit(title, description);
         return projects.save(project);
     }
 

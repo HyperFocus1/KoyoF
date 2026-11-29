@@ -1,17 +1,14 @@
 package com.koyof.KoyoTask.application.service;
-import com.koyof.KoyoTask.application.command.*;
 import com.koyof.KoyoTask.application.port.in.*;
 import com.koyof.KoyoTask.application.port.out.*;
 import com.koyof.KoyoTask.domain.exception.*;
 import com.koyof.KoyoTask.domain.model.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Service
-@Validated
 @RequiredArgsConstructor
 @Transactional
 public class TaskService implements CreateTaskUseCase, GetTaskUseCase, UpdateTaskUseCase,
@@ -22,10 +19,9 @@ public class TaskService implements CreateTaskUseCase, GetTaskUseCase, UpdateTas
     private final GetUserUseCase users;
 
     @Override
-    public Task create(CreateTaskCommand command) {
-        Task task = Task.builder().projectId(command.projectId()).columnId(command.columnId())
-                .userId(command.userId()).title(command.title()).description(command.description())
-                .priority(command.priority()).build();
+    public Task create(Task task) {
+        if (task == null) throw new IllegalArgumentException("La tarea es obligatoria");
+        if (task.getId() != null) throw new IllegalArgumentException("Una tarea nueva no puede tener ID");
         requireProject(task.getProjectId());
         requireColumn(task.getProjectId(), task.getColumnId());
         users.getById(task.getUserId());
@@ -48,21 +44,21 @@ public class TaskService implements CreateTaskUseCase, GetTaskUseCase, UpdateTas
     }
 
     @Override
-    public Task update(UpdateTaskCommand command) {
-        Task task = getById(command.taskId());
-        task.edit(command.title(), command.description());
-        if (command.priority() != null) task.changePriority(command.priority());
+    public Task update(Long taskId, String title, String description, TaskPriority priority) {
+        Task task = getById(taskId);
+        task.edit(title, description);
+        if (priority != null) task.changePriority(priority);
         return tasks.save(task);
     }
 
     @Override
-    public Task move(MoveTaskCommand command) {
-        Task task = getById(command.taskId());
-        requireColumn(task.getProjectId(), command.columnId());
-        List<Double> positions = tasks.findByColumnId(command.columnId()).stream()
-                .filter(other -> !other.getId().equals(command.taskId()))
+    public Task move(Long taskId, Long columnId, int positionOrder) {
+        Task task = getById(taskId);
+        requireColumn(task.getProjectId(), columnId);
+        List<Double> positions = tasks.findByColumnId(columnId).stream()
+                .filter(other -> !other.getId().equals(taskId))
                 .map(Task::getPositionY).toList();
-        task.moveTo(command.columnId(), positions, command.positionOrder());
+        task.moveTo(columnId, positions, positionOrder);
         return tasks.save(task);
     }
 
@@ -93,6 +89,6 @@ public class TaskService implements CreateTaskUseCase, GetTaskUseCase, UpdateTas
     private void requireColumn(Long projectId, Long columnId) {
         ProjectColumn column = columns.findById(columnId)
                 .orElseThrow(() -> new ResourceNotFoundException("la columna", columnId));
-        if (!column.getProjectId().equals(projectId)) throw new DomainException("La columna no pertenece al proyecto de la tarea");
+        if (!column.getProjectId().equals(projectId)) throw new IllegalArgumentException("La columna no pertenece al proyecto de la tarea");
     }
 }

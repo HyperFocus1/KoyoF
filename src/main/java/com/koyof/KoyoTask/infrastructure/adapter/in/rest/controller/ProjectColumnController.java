@@ -2,6 +2,7 @@ package com.koyof.KoyoTask.infrastructure.adapter.in.rest.controller;
 import com.koyof.KoyoTask.application.port.in.*;
 import com.koyof.KoyoTask.domain.model.ProjectColumn;
 import com.koyof.KoyoTask.infrastructure.adapter.in.rest.dto.*;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -20,9 +21,9 @@ public class ProjectColumnController {
     private final DeleteProjectColumnUseCase deleteColumn;
 
     @PostMapping
-    public ResponseEntity<ProjectColumnResponse> create(@PathVariable("projectId") Long projectId,
-            @RequestBody ProjectColumnRequest request) {
-        ProjectColumn saved = createColumn.create(request.toCreateCommand(projectId));
+    public ResponseEntity<ProjectColumnResponse> create(@PathVariable("projectId") @Positive Long projectId,
+            @Valid @RequestBody ProjectColumnRequest request) {
+        ProjectColumn saved = createColumn.create(request.toDomain(projectId));
         var location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(saved.getId()).toUri();
         return ResponseEntity.created(location).body(ProjectColumnResponse.from(saved));
     }
@@ -39,15 +40,15 @@ public class ProjectColumnController {
     }
 
     @PutMapping("/{columnId}")
-    public ProjectColumnResponse update(@PathVariable("projectId") Long projectId,
-            @PathVariable("columnId") Long columnId, @RequestBody ProjectColumnRequest request) {
-        return ProjectColumnResponse.from(updateColumn.update(request.toUpdateCommand(projectId, columnId)));
+    public ProjectColumnResponse update(@PathVariable("projectId") @Positive Long projectId,
+            @PathVariable("columnId") @Positive Long columnId, @Valid @RequestBody ProjectColumnRequest request) {
+        return ProjectColumnResponse.from(updateColumn.update(projectId, columnId, request.name(), request.color()));
     }
 
     @PatchMapping("/{columnId}/position")
-    public ProjectColumnResponse move(@PathVariable("projectId") Long projectId,
-            @PathVariable("columnId") Long columnId, @RequestBody MoveProjectColumnRequest request) {
-        return ProjectColumnResponse.from(moveColumn.move(request.toCommand(projectId, columnId)));
+    public ProjectColumnResponse move(@PathVariable("projectId") @Positive Long projectId,
+            @PathVariable("columnId") @Positive Long columnId, @Valid @RequestBody MoveProjectColumnRequest request) {
+        return ProjectColumnResponse.from(moveColumn.move(projectId, columnId, request.positionOrder()));
     }
 
     @DeleteMapping("/{columnId}")

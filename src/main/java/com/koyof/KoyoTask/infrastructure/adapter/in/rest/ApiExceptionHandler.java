@@ -1,6 +1,6 @@
 package com.koyof.KoyoTask.infrastructure.adapter.in.rest;
+
 import com.koyof.KoyoTask.domain.exception.*;
-import jakarta.validation.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.*;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -17,22 +17,16 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
     }
 
-    @ExceptionHandler(DomainException.class)
-    ProblemDetail invalid(DomainException exception) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, exception.getMessage());
+    @ExceptionHandler(TaskValidationException.class)
+    ProblemDetail invalidTask(TaskValidationException exception) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, exception.getMessage());
+        problem.setProperty("errors", exception.getErrors());
+        return problem;
     }
 
-    @ExceptionHandler(ConstraintViolationException.class)
-    ProblemDetail invalidCommand(ConstraintViolationException exception) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Revisa los campos enviados");
-        Map<String, String> errors = new LinkedHashMap<>();
-        exception.getConstraintViolations().forEach(violation -> {
-            String propertyPath = violation.getPropertyPath().toString();
-            String field = propertyPath.substring(propertyPath.lastIndexOf('.') + 1);
-            errors.putIfAbsent(field, violation.getMessage());
-        });
-        problem.setProperty("errors", errors);
-        return problem;
+    @ExceptionHandler(IllegalArgumentException.class)
+    ProblemDetail invalidArgument(IllegalArgumentException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, exception.getMessage());
     }
 
     @ExceptionHandler(DomainConflictException.class)

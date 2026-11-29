@@ -1,5 +1,4 @@
 package com.koyof.KoyoTask.domain.model;
-import com.koyof.KoyoTask.domain.exception.DomainException;
 import com.koyof.KoyoTask.domain.exception.DomainConflictException;
 import java.util.List;
 
@@ -8,7 +7,7 @@ public final class TaskPositioning {
     private TaskPositioning() {}
 
     public static double positionAt(List<Double> sortedPositions, int target) {
-        if (target < 0 || target > sortedPositions.size()) throw new DomainException("La posición está fuera del tablero");
+        if (target < 0 || target > sortedPositions.size()) throw new IllegalArgumentException("La posición está fuera del tablero");
         if (sortedPositions.isEmpty()) return Task.DEFAULT_POSITION;
         double position;
         if (target == 0) position = sortedPositions.getFirst() / 2;

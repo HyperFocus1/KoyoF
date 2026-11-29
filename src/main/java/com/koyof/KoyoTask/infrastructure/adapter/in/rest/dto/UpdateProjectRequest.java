@@ -1,11 +1,8 @@
 package com.koyof.KoyoTask.infrastructure.adapter.in.rest.dto;
 
-import com.koyof.KoyoTask.application.command.UpdateProjectCommand;
+import com.koyof.KoyoTask.domain.model.Project;
+import jakarta.validation.constraints.*;
 
 public record UpdateProjectRequest(
-        String title,
-        String description) {
-    public UpdateProjectCommand toCommand(Long projectId) {
-        return new UpdateProjectCommand(projectId, title, description);
-    }
-}
+        @NotBlank @Size(max = Project.MAX_TITLE) String title,
+        @NotBlank @Size(min = Project.MIN_DESCRIPTION, max = Project.MAX_DESCRIPTION) String description) {}
