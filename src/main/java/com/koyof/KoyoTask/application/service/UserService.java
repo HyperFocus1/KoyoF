@@ -8,6 +8,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Optional;
+
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -26,5 +28,10 @@ public class UserService implements CreateUserUseCase, GetUserUseCase {
     @Transactional(readOnly = true)
     public User getById(Long userId) {
         return users.findById(userId).orElseThrow(() -> new ResourceNotFoundException("el usuario", userId));
+    }
+
+    @Override
+    public Optional<User> getByEmail(String email) {
+        return users.findByEmail(email);
     }
 }

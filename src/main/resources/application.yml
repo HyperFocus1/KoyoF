@@ -22,5 +22,24 @@ spring:
     properties:
       hibernate:
         format_sql: true
+  session:
+    timeout: ${SESSION_IDLE_TIMEOUT:30m}
+    jdbc:
+      initialize-schema: always
 server:
   port: ${PORT:4000}
+  servlet:
+    session:
+      timeout: ${SESSION_IDLE_TIMEOUT:30m}
+      tracking-modes: cookie
+      cookie:
+        name: KOYOSESSION
+        http-only: true
+        secure: ${SESSION_COOKIE_SECURE:true}
+        same-site: lax
+
+app:
+  security:
+    maximum-sessions: ${MAXIMUM_SESSIONS_PER_USER:3}
+    absolute-session-timeout: ${ABSOLUTE_SESSION_TIMEOUT:8h}
+    csrf-cookie-secure: ${SESSION_COOKIE_SECURE:true}

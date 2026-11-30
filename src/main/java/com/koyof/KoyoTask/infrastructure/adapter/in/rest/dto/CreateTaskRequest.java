@@ -8,11 +8,10 @@ import jakarta.validation.constraints.Positive;
 public record CreateTaskRequest(
         @NotNull @Positive Long projectId,
         @NotNull @Positive Long columnId,
-        @NotNull @Positive Long userId,
         String title,
         String description,
         TaskPriority priority) {
-    public Task toDomain() {
+    public Task toDomain(Long userId) {
         return Task.builder().projectId(projectId).columnId(columnId).userId(userId)
                 .title(title).description(description).priority(priority).build();
     }

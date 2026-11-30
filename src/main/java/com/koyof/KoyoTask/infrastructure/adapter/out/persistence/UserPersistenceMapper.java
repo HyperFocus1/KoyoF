@@ -9,6 +9,7 @@ public class UserPersistenceMapper {
                 .email(entity.getEmail())
                 .name(entity.getName())
                 .lastName(entity.getLastName())
+                .password(entity.getPasswordHash())
                 .build();
     }
     public UserJpaEntity toJpaEntity(User model) {
@@ -16,6 +17,7 @@ public class UserPersistenceMapper {
                 .email(model.getEmail())
                 .name(model.getName())
                 .lastName(model.getLastName())
+                .passwordHash(model.getPassword())
                 .build();
     }
 }

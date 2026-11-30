@@ -10,11 +10,10 @@ public class User {
     public static final int MAX_NAME = 100;
     private final Long id;
     private final String email;
+    private final String password;
     private String name;
     private String lastName;
-    private String password;
 
-    // Perfil del usuario; las credenciales se incorporarán con autenticación.
     @Builder
     private User(Long id, String email, String name, String lastName, String password) {
         if (id != null && id <= 0) throw new IllegalArgumentException("El ID del usuario debe ser positivo");

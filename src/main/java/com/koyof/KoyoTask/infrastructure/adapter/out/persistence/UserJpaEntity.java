@@ -20,4 +20,6 @@ public class UserJpaEntity {
     private String name;
     @Column(name = "last_name", nullable = false, length = 100)
     private String lastName;
+    @Column(name = "password_hash", length = 255)
+    private String passwordHash;
 }

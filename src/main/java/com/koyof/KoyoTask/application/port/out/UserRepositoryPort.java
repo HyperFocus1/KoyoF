@@ -6,4 +6,5 @@ public interface UserRepositoryPort {
     User save(User user);
     Optional<User> findById(Long userId);
     boolean existsByEmail(String email);
+    Optional<User> findByEmail(String email);
 }
