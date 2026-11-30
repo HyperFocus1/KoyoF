@@ -17,8 +17,7 @@ public class CustomUserDetail implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        String email = username == null ? "" : username.trim().toLowerCase(Locale.ROOT);
-        return users.getByEmail(email)
+        return users.getByEmail(username)
                 .filter(user -> user.getPassword() != null && !user.getPassword().isBlank())
                 .map(UserPrincipal::new)
                 .orElseThrow(() -> new UsernameNotFoundException("Credenciales inválidas"));
