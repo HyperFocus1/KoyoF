@@ -9,14 +9,14 @@ public class ProjectColumnPersistenceMapper {
                 .projectId(entity.getProject().getId())
                 .name(entity.getName())
                 .color(entity.getColor())
-                .positionY(entity.getPositionY())
+                .positionX(entity.getPositionX())
                 .build();
     }
     public ProjectColumnJpaEntity toJpaEntity(ProjectColumn model) {
         return ProjectColumnJpaEntity.builder().id(model.getId())
                 .name(model.getName())
                 .color(model.getColor())
-                .positionY(model.getPositionY())
+                .positionX(model.getPositionX())
                 .build();
     }
 }

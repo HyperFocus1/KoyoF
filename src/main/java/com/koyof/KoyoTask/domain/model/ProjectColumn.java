@@ -12,24 +12,24 @@ public class ProjectColumn {
     private final Long projectId;
     private String name;
     private String color;
-    private int positionY;
+    private int positionX;
 
     @Builder
-    private ProjectColumn(Long id, Long projectId, String name, String color, int positionY) {
+    private ProjectColumn(Long id, Long projectId, String name, String color, int positionX) {
         if (id != null && id <= 0) throw new IllegalArgumentException("El ID de la columna debe ser positivo");
         if (projectId == null || projectId <= 0) throw new IllegalArgumentException("El proyecto debe ser un ID positivo");
         this.id = id;
         this.projectId = projectId;
         edit(name, color);
-        moveTo(positionY);
+        moveTo(positionX);
     }
 
     public static List<ProjectColumn> defaultsFor(Long projectId) {
         return List.of(
-                ProjectColumn.builder().projectId(projectId).name("Por hacer").color("#64748b").positionY(0).build(),
-                ProjectColumn.builder().projectId(projectId).name("En progreso").color("#3b82f6").positionY(1).build(),
-                ProjectColumn.builder().projectId(projectId).name("En revisión").color("#f59e0b").positionY(2).build(),
-                ProjectColumn.builder().projectId(projectId).name("Finalizado").color("#22c55e").positionY(3).build());
+                ProjectColumn.builder().projectId(projectId).name("Por hacer").color("#64748b").positionX(0).build(),
+                ProjectColumn.builder().projectId(projectId).name("En progreso").color("#3b82f6").positionX(1).build(),
+                ProjectColumn.builder().projectId(projectId).name("En revisión").color("#f59e0b").positionX(2).build(),
+                ProjectColumn.builder().projectId(projectId).name("Finalizado").color("#22c55e").positionX(3).build());
     }
 
     public void edit(String name, String color) {
@@ -44,8 +44,8 @@ public class ProjectColumn {
         this.color = cleanColor;
     }
 
-    public void moveTo(int positionY) {
-        if (positionY < 0) throw new IllegalArgumentException("La posición no puede ser negativa");
-        this.positionY = positionY;
+    public void moveTo(int positionX) {
+        if (positionX < 0) throw new IllegalArgumentException("La posición no puede ser negativa");
+        this.positionX = positionX;
     }
 }

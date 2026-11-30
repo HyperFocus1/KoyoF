@@ -52,13 +52,17 @@ public class TaskService implements CreateTaskUseCase, GetTaskUseCase, UpdateTas
     }
 
     @Override
-    public Task move(Long taskId, Long columnId, int positionOrder) {
+    public Task move(Long taskId, Long columnId, int positionOrder, TaskStatus status) {
         Task task = getById(taskId);
         requireColumn(task.getProjectId(), columnId);
         List<Double> positions = tasks.findByColumnId(columnId).stream()
                 .filter(other -> !other.getId().equals(taskId))
                 .map(Task::getPositionY).toList();
         task.moveTo(columnId, positions, positionOrder);
+        if (status != null && status != task.getStatus()) {
+            if (status == TaskStatus.COMPLETED) task.complete();
+            else task.reopen();
+        }
         return tasks.save(task);
     }
 

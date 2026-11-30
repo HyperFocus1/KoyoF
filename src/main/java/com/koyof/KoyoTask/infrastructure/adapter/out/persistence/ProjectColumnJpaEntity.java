@@ -3,7 +3,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 @Entity
-@Table(name = "project_column", indexes = @Index(name = "idx_columns_project_position", columnList = "project_id,position_y"))
+@Table(name = "project_column", indexes = @Index(name = "idx_columns_project_position", columnList = "project_id,position_x"))
 @Getter
 @Setter
 @Builder
@@ -21,6 +21,6 @@ public class ProjectColumnJpaEntity {
     private String name;
     @Column(nullable = false, length = 7)
     private String color;
-    @Column(name = "position_y", nullable = false)
-    private int positionY;
+    @Column(name = "position_x", nullable = false)
+    private int positionX;
 }

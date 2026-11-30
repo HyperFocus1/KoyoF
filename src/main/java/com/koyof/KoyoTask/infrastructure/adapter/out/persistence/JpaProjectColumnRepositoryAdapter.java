@@ -22,7 +22,7 @@ public class JpaProjectColumnRepositoryAdapter implements ProjectColumnRepositor
     }
     @Override
     public Optional<ProjectColumn> findById(Long id) { return repository.findById(id).map(mapper::toDomain); }
-    @Override public List<ProjectColumn> findByProjectId(Long projectId) { return repository.findByProject_IdOrderByPositionYAscIdAsc(projectId).stream().map(mapper::toDomain).toList(); }
+    @Override public List<ProjectColumn> findByProjectId(Long projectId) { return repository.findByProject_IdOrderByPositionXAscIdAsc(projectId).stream().map(mapper::toDomain).toList(); }
     @Override public void deleteById(Long columnId) { repository.deleteById(columnId); }
     @Override public void deleteByProjectId(Long projectId) { repository.deleteByProject_Id(projectId); }
 }

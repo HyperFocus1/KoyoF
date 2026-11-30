@@ -55,7 +55,7 @@ public class TaskController {
     @PatchMapping("/{taskId}/position")
     @PreAuthorize("@resourceAuthorization.ownsTask(#taskId, authentication)")
     public TaskResponse move(@PathVariable("taskId") @Positive Long taskId, @Valid @RequestBody MoveTaskRequest request) {
-        return TaskResponse.from(moveTask.move(taskId, request.columnId(), request.positionOrder()));
+        return TaskResponse.from(moveTask.move(taskId, request.columnId(), request.positionOrder(), request.status()));
     }
 
     @PostMapping("/{taskId}/complete")

@@ -18,17 +18,14 @@ spring:
   jpa:
     open-in-view: false
     hibernate:
-      ddl-auto: validate
+      ddl-auto: update
     properties:
       hibernate:
         format_sql: true
-  flyway:
-    baseline-on-migrate: true
-    baseline-version: 0
   session:
     timeout: ${SESSION_IDLE_TIMEOUT:30m}
     jdbc:
-      initialize-schema: never
+      initialize-schema: always
 server:
   port: ${PORT:4000}
   servlet:

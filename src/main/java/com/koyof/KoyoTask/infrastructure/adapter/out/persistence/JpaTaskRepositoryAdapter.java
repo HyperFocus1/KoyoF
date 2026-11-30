@@ -24,7 +24,7 @@ public class JpaTaskRepositoryAdapter implements TaskRepositoryPort {
     }
     @Override
     public Optional<Task> findById(Long id) { return repository.findById(id).map(mapper::toDomain); }
-    @Override public List<Task> findByProjectId(Long projectId) { return repository.findByProject_IdOrderByColumn_PositionYAscPositionYAscIdAsc(projectId).stream().map(mapper::toDomain).toList(); }
+    @Override public List<Task> findByProjectId(Long projectId) { return repository.findByProject_IdOrderByColumn_PositionXAscPositionYAscIdAsc(projectId).stream().map(mapper::toDomain).toList(); }
     @Override public List<Task> findByColumnId(Long columnId) { return repository.findByColumn_IdOrderByPositionYAscIdAsc(columnId).stream().map(mapper::toDomain).toList(); }
     @Override public boolean existsByProjectId(Long projectId) { return repository.existsByProject_Id(projectId); }
     @Override public boolean existsByColumnId(Long columnId) { return repository.existsByColumn_Id(columnId); }
