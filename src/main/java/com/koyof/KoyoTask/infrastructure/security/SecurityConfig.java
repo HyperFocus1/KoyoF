@@ -37,6 +37,8 @@ import org.springframework.security.web.csrf.CsrfTokenRepository;
 import org.springframework.session.FindByIndexNameSessionRepository;
 import org.springframework.session.Session;
 import org.springframework.session.security.SpringSessionBackedSessionRegistry;
+import org.springframework.session.web.http.CookieSerializer;
+import org.springframework.session.web.http.DefaultCookieSerializer;
 
 import java.util.List;
 
@@ -66,13 +68,25 @@ public class SecurityConfig {
 
     @Bean
     CsrfTokenRepository csrfTokenRepository(
-            @Value("${app.security.csrf-cookie-secure:true}") boolean secureCookie) {
+            @Value("${app.security.cookie-secure:true}") boolean secureCookie) {
         CookieCsrfTokenRepository repository = CookieCsrfTokenRepository.withHttpOnlyFalse();
         repository.setCookieName("OPENF-XSRF-TOKEN");
         repository.setHeaderName("X-XSRF-TOKEN");
         repository.setCookiePath("/");
         repository.setCookieCustomizer(cookie -> cookie.sameSite("Lax").secure(secureCookie));
         return repository;
+    }
+
+    @Bean
+    CookieSerializer sessionCookieSerializer(
+            @Value("${app.security.cookie-secure:true}") boolean secureCookie) {
+        DefaultCookieSerializer serializer = new DefaultCookieSerializer();
+        serializer.setCookieName("KOYOSESSION");
+        serializer.setCookiePath("/");
+        serializer.setUseHttpOnlyCookie(true);
+        serializer.setUseSecureCookie(secureCookie);
+        serializer.setSameSite("Lax");
+        return serializer;
     }
 
     @Bean

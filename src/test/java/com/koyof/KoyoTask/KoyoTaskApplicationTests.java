@@ -34,7 +34,7 @@ class KoyoTaskApplicationTests {
 
     @Test
     void anonymousSessionBootstrapReturnsCsrfCookie() throws Exception {
-        MvcResult result = mvc.perform(get("/api/session"))
+        MvcResult result = mvc.perform(get("/api/session").servletPath("/api"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.user").doesNotExist())
                 .andReturn();
@@ -44,7 +44,7 @@ class KoyoTaskApplicationTests {
 
     @Test
     void mutationsRequireCsrf() throws Exception {
-        mvc.perform(post("/api/session/register")
+        mvc.perform(post("/api/session/register").servletPath("/api")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(registrationJson("csrf@example.com")))
                 .andExpect(status().isForbidden())
@@ -59,7 +59,7 @@ class KoyoTaskApplicationTests {
         var stored = users.findByEmail("session@example.com").orElseThrow();
         assertThat(stored.getPasswordHash()).startsWith("{bcrypt}").isNotEqualTo(PASSWORD);
 
-        mvc.perform(get("/api/session").cookie(client.session()))
+        mvc.perform(get("/api/session").servletPath("/api").cookie(client.session()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.user.email").value("session@example.com"))
                 .andExpect(jsonPath("$.user.name").value("Ada"))
@@ -71,7 +71,7 @@ class KoyoTaskApplicationTests {
         register("login@example.com");
         Cookie csrf = bootstrapCsrf();
 
-        mvc.perform(post("/api/session/login")
+        mvc.perform(post("/api/session/login").servletPath("/api")
                         .cookie(csrf)
                         .header("X-XSRF-TOKEN", csrf.getValue())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -87,12 +87,12 @@ class KoyoTaskApplicationTests {
 
     @Test
     void protectedResourcesRequireAuthenticationAndOwnership() throws Exception {
-        mvc.perform(get("/api/v1/projects"))
+        mvc.perform(get("/api/v1/projects").servletPath("/api"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
 
         ClientSession owner = register("owner@example.com");
-        MvcResult created = mvc.perform(post("/api/v1/projects")
+        MvcResult created = mvc.perform(post("/api/v1/projects").servletPath("/api")
                         .cookie(owner.session(), owner.csrf())
                         .header("X-XSRF-TOKEN", owner.csrf().getValue())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -105,7 +105,8 @@ class KoyoTaskApplicationTests {
                 created.getResponse().getContentAsString(), "$.id").toString());
 
         ClientSession outsider = register("outsider@example.com");
-        mvc.perform(get("/api/v1/projects/{projectId}", projectId).cookie(outsider.session()))
+        mvc.perform(get("/api/v1/projects/{projectId}", projectId).servletPath("/api")
+                        .cookie(outsider.session()))
                 .andExpect(status().isForbidden());
     }
 
@@ -113,19 +114,19 @@ class KoyoTaskApplicationTests {
     void logoutInvalidatesTheServerSideSession() throws Exception {
         ClientSession client = register("logout@example.com");
 
-        mvc.perform(post("/api/session/logout")
+        mvc.perform(post("/api/session/logout").servletPath("/api")
                         .cookie(client.session(), client.csrf())
                         .header("X-XSRF-TOKEN", client.csrf().getValue()))
                 .andExpect(status().isNoContent());
 
-        mvc.perform(get("/api/session").cookie(client.session()))
+        mvc.perform(get("/api/session").servletPath("/api").cookie(client.session()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.user").doesNotExist());
     }
 
     private ClientSession register(String email) throws Exception {
         Cookie csrf = bootstrapCsrf();
-        MvcResult result = mvc.perform(post("/api/session/register")
+        MvcResult result = mvc.perform(post("/api/session/register").servletPath("/api")
                         .cookie(csrf)
                         .header("X-XSRF-TOKEN", csrf.getValue())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -137,7 +138,8 @@ class KoyoTaskApplicationTests {
     }
 
     private Cookie bootstrapCsrf() throws Exception {
-        return cookie(mvc.perform(get("/api/session")).andExpect(status().isOk()).andReturn(),
+        return cookie(mvc.perform(get("/api/session").servletPath("/api"))
+                        .andExpect(status().isOk()).andReturn(),
                 "OPENF-XSRF-TOKEN");
     }
 

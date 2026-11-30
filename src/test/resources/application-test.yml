@@ -10,10 +10,10 @@ spring:
   jpa:
     open-in-view: false
     hibernate:
-      ddl-auto: create-drop
+      ddl-auto: validate
   session:
     jdbc:
-      initialize-schema: always
+      initialize-schema: never
 
 server:
   servlet:
@@ -23,4 +23,4 @@ server:
 
 app:
   security:
-    csrf-cookie-secure: false
+    cookie-secure: false
