@@ -12,10 +12,11 @@ public class User {
     private final String email;
     private String name;
     private String lastName;
+    private String password;
 
     // Perfil del usuario; las credenciales se incorporarán con autenticación.
     @Builder
-    private User(Long id, String email, String name, String lastName) {
+    private User(Long id, String email, String name, String lastName, String password) {
         if (id != null && id <= 0) throw new IllegalArgumentException("El ID del usuario debe ser positivo");
         if (email == null || email.isBlank()) throw new IllegalArgumentException("El correo es obligatorio");
         String cleanEmail = email.trim().toLowerCase(Locale.ROOT);
@@ -24,6 +25,7 @@ public class User {
         }
         this.id = id;
         this.email = cleanEmail;
+        this.password = password;
         rename(name, lastName);
     }
 
