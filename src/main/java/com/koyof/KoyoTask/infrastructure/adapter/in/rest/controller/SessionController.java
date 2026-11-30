@@ -1,5 +1,6 @@
 package com.koyof.KoyoTask.infrastructure.adapter.in.rest.controller;
 
+import com.koyof.KoyoTask.application.port.in.GetProjectUseCase;
 import com.koyof.KoyoTask.infrastructure.adapter.in.rest.dto.auth.LoginRequest;
 import com.koyof.KoyoTask.infrastructure.adapter.in.rest.dto.auth.RegisterRequest;
 import com.koyof.KoyoTask.infrastructure.adapter.in.rest.dto.auth.SessionResponse;
@@ -23,26 +24,33 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class SessionController {
     private final SessionAuthenticationService authentication;
+    private final GetProjectUseCase projects;
 
     @GetMapping
     public SessionResponse current(@AuthenticationPrincipal UserPrincipal principal, CsrfToken csrfToken) {
         csrfToken.getToken();
         return principal == null
                 ? SessionResponse.anonymous()
-                : SessionResponse.authenticated(SessionUserResponse.from(principal));
+                : authenticated(principal);
     }
 
     @PostMapping("/login")
     public SessionResponse login(@Valid @RequestBody LoginRequest request,
             HttpServletRequest httpRequest, HttpServletResponse httpResponse) {
         UserPrincipal principal = authentication.login(request, httpRequest, httpResponse);
-        return SessionResponse.authenticated(SessionUserResponse.from(principal));
+        return authenticated(principal);
     }
 
     @PostMapping("/register")
     public SessionResponse register(@Valid @RequestBody RegisterRequest request,
             HttpServletRequest httpRequest, HttpServletResponse httpResponse) {
         UserPrincipal principal = authentication.register(request, httpRequest, httpResponse);
-        return SessionResponse.authenticated(SessionUserResponse.from(principal));
+        return authenticated(principal);
+    }
+
+    private SessionResponse authenticated(UserPrincipal principal) {
+        return SessionResponse.authenticated(
+                SessionUserResponse.from(principal),
+                projects.existsByUserId(principal.getId()));
     }
 }

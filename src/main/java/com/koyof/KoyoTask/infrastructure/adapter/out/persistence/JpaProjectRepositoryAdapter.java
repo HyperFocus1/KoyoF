@@ -23,5 +23,6 @@ public class JpaProjectRepositoryAdapter implements ProjectRepositoryPort {
     @Override
     public Optional<Project> findById(Long id) { return repository.findById(id).map(mapper::toDomain); }
     @Override public List<Project> findByUserId(Long userId) { return repository.findByUser_IdOrderByIdAsc(userId).stream().map(mapper::toDomain).toList(); }
+    @Override public boolean existsByUserId(Long userId) { return repository.existsByUser_Id(userId); }
     @Override public void deleteById(Long projectId) { repository.deleteById(projectId); }
 }

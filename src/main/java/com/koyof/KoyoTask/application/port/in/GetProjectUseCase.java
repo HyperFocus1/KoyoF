@@ -5,4 +5,5 @@ import java.util.List;
 public interface GetProjectUseCase {
     Project getById(Long projectId);
     List<Project> findByUserId(Long userId);
+    boolean existsByUserId(Long userId);
 }

@@ -42,6 +42,12 @@ public class ProjectService implements CreateProjectUseCase, GetProjectUseCase, 
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public boolean existsByUserId(Long userId) {
+        return projects.existsByUserId(userId);
+    }
+
+    @Override
     public Project update(Long projectId, String title, String description) {
         Project project = getById(projectId);
         project.edit(title, description);

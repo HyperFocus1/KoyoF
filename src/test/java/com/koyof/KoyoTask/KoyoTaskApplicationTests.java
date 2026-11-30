@@ -37,6 +37,7 @@ class KoyoTaskApplicationTests {
         MvcResult result = mvc.perform(get("/api/session").servletPath("/api"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.user").doesNotExist())
+                .andExpect(jsonPath("$.hasProjectInitializer").value(false))
                 .andReturn();
 
         assertThat(cookie(result, "OPENF-XSRF-TOKEN").getValue()).isNotBlank();
@@ -63,7 +64,26 @@ class KoyoTaskApplicationTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.user.email").value("session@example.com"))
                 .andExpect(jsonPath("$.user.name").value("Ada"))
-                .andExpect(jsonPath("$.user.lastName").value("Lovelace"));
+                .andExpect(jsonPath("$.user.lastName").value("Lovelace"))
+                .andExpect(jsonPath("$.hasProjectInitializer").value(false));
+    }
+
+    @Test
+    void sessionReportsWhenTheFirstProjectHasBeenInitialized() throws Exception {
+        ClientSession client = register("initializer@example.com");
+
+        mvc.perform(post("/api/v1/projects").servletPath("/api")
+                        .cookie(client.session(), client.csrf())
+                        .header("X-XSRF-TOKEN", client.csrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title":"Empresa","description":"Proyecto inicial"}
+                                """))
+                .andExpect(status().isCreated());
+
+        mvc.perform(get("/api/session").servletPath("/api").cookie(client.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.hasProjectInitializer").value(true));
     }
 
     @Test
@@ -133,6 +153,7 @@ class KoyoTaskApplicationTests {
                         .content(registrationJson(email)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.user.email").value(email))
+                .andExpect(jsonPath("$.hasProjectInitializer").value(false))
                 .andReturn();
         return new ClientSession(cookie(result, "KOYOSESSION"), cookie(result, "OPENF-XSRF-TOKEN"));
     }

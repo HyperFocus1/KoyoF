@@ -7,5 +7,6 @@ public interface ProjectRepositoryPort {
     Project save(Project project);
     Optional<Project> findById(Long projectId);
     List<Project> findByUserId(Long userId);
+    boolean existsByUserId(Long userId);
     void deleteById(Long projectId);
 }
