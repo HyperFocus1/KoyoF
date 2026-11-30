@@ -1,4 +1,4 @@
-package com.koyof.KoyoTask.infrastructure.adapter.in.rest.dto;
+package com.koyof.KoyoTask.infrastructure.adapter.in.rest.dto.workspace;
 
 import com.koyof.KoyoTask.domain.model.Task;
 import com.koyof.KoyoTask.domain.model.TaskPriority;

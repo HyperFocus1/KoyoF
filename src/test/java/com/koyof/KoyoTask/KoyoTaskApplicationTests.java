@@ -24,7 +24,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 class KoyoTaskApplicationTests {
-    private static final String PASSWORD = "correct horse battery staple";
+    private static final String PASSWORD = "OpenF1234!";
 
     @Autowired
     private MockMvc mvc;
@@ -51,6 +51,20 @@ class KoyoTaskApplicationTests {
                 .andExpect(status().isForbidden())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.status").value(403));
+    }
+
+    @Test
+    void registrationRequiresPasswordBetweenSixAndTwentyCharacters() throws Exception {
+        Cookie csrf = bootstrapCsrf();
+        for (String password : new String[]{"12345", "123456789012345678901"}) {
+            mvc.perform(post("/api/session/register").servletPath("/api")
+                            .cookie(csrf)
+                            .header("X-XSRF-TOKEN", csrf.getValue())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(registrationJson("password-policy@example.com", password)))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.errors.password").exists());
+        }
     }
 
     @Test
@@ -173,9 +187,13 @@ class KoyoTaskApplicationTests {
     }
 
     private String registrationJson(String email) {
+        return registrationJson(email, PASSWORD);
+    }
+
+    private String registrationJson(String email, String password) {
         return """
                 {"name":"Ada","last_name":"Lovelace","email":"%s","password":"%s"}
-                """.formatted(email, PASSWORD);
+                """.formatted(email, password);
     }
 
     private record ClientSession(Cookie session, Cookie csrf) {

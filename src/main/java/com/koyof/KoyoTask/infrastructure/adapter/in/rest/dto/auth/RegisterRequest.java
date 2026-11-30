@@ -10,5 +10,5 @@ public record RegisterRequest(
         @NotBlank @Size(max = User.MAX_NAME) String name,
         @JsonProperty("last_name") @NotBlank @Size(max = User.MAX_NAME) String lastName,
         @NotBlank @Email @Size(max = User.MAX_EMAIL) String email,
-        @NotBlank @Size(min = 15, max = 128) String password) {
+        @NotBlank @Size(min = 6, max = 20) String password) {
 }

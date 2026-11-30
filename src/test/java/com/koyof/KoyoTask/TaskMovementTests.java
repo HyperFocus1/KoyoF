@@ -122,7 +122,7 @@ class TaskMovementTests {
                         .cookie(csrf).header("X-XSRF-TOKEN", csrf.getValue())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"name":"Ada","last_name":"Lovelace","email":"%s","password":"correct horse battery staple"}
+                                {"name":"Ada","last_name":"Lovelace","email":"%s","password":"OpenF1234!"}
                                 """.formatted(email)))
                 .andExpect(status().isOk()).andReturn();
         Cookie token = cookie(registered, "OPENF-XSRF-TOKEN");

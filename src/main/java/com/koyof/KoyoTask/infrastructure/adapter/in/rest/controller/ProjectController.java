@@ -1,7 +1,7 @@
 package com.koyof.KoyoTask.infrastructure.adapter.in.rest.controller;
 import com.koyof.KoyoTask.application.port.in.*;
 import com.koyof.KoyoTask.domain.model.Project;
-import com.koyof.KoyoTask.infrastructure.adapter.in.rest.dto.*;
+import com.koyof.KoyoTask.infrastructure.adapter.in.rest.dto.workspace.*;
 import com.koyof.KoyoTask.infrastructure.security.UserPrincipal;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
